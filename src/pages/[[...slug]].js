@@ -5,8 +5,21 @@ import { getComponent } from '../components/components-registry';
 import { resolveStaticProps } from '../utils/static-props-resolvers';
 import { resolveStaticPaths } from '../utils/static-paths-resolvers';
 import { seoGenerateTitle, seoGenerateMetaTags, seoGenerateMetaDescription } from '../utils/seo-utils';
+import DecolHomePage from '../components/DecolHomePage';
+import CvPage from '../components/CvPage';
+import DataAnalysisPage from '../components/DataAnalysisPage';
 
 function Page(props) {
+    if (props.isDecolHome) {
+        return <DecolHomePage />;
+    }
+    if (props.isCvPage) {
+        return <CvPage />;
+    }
+    if (props.isDataAnalysisPage) {
+        return <DataAnalysisPage />;
+    }
+
     const { page, site } = props;
     const { modelName } = page.__metadata;
     if (!modelName) {
@@ -42,12 +55,21 @@ function Page(props) {
 export function getStaticPaths() {
     const data = allContent();
     const paths = resolveStaticPaths(data);
-    return { paths, fallback: false };
+    return { paths: [...paths, { params: { slug: ['cv'] } }, { params: { slug: ['analysis'] } }], fallback: false };
 }
 
 export async function getStaticProps({ params }) {
     const data = allContent();
     const urlPath = '/' + (params.slug || []).join('/');
+    if (urlPath === '/') {
+        return { props: { isDecolHome: true } };
+    }
+    if (urlPath === '/cv') {
+        return { props: { isCvPage: true } };
+    }
+    if (urlPath === '/analysis') {
+        return { props: { isDataAnalysisPage: true } };
+    }
     const props = await resolveStaticProps(urlPath, data);
     return { props };
 }

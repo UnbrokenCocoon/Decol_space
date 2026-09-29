@@ -4,6 +4,7 @@
     "scripts": {
         "dev": "next dev",
         "build": "next build",
+        "check:theme": "node scripts/check-theme-compliance.js",
         "start": "next start"
     },
     "dependencies": {
